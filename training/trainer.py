@@ -40,6 +40,38 @@ def train_epoch(
     )
 
 
+def gradient_ascent_epoch(
+    model: nn.Module,
+    forget_loader: DataLoader,
+    optimizer: Optimizer,
+    criterion: nn.Module,
+    device: torch.device,
+) -> tuple[float, float]:
+    """Apply gradient ascent to maximize CrossEntropyLoss on forget samples."""
+    model.train()
+    cross_entropy_total = 0.0
+    target_predictions = 0
+    total = 0
+
+    for images, labels in forget_loader:
+        images = images.to(device)
+        labels = labels.to(device)
+
+        optimizer.zero_grad(set_to_none=True)
+        logits = model(images)
+        cross_entropy = criterion(logits, labels)
+        (-cross_entropy).backward()
+        optimizer.step()
+
+        cross_entropy_total += cross_entropy.item() * labels.size(0)
+        target_predictions += (logits.argmax(dim=1) == labels).sum().item()
+        total += labels.size(0)
+
+    forget_loss = cross_entropy_total / total if total else 0.0
+    forget_accuracy = target_predictions / total if total else 0.0
+    return forget_loss, forget_accuracy
+
+
 def train_model(
     model: nn.Module,
     train_loader: DataLoader,
@@ -71,6 +103,47 @@ def train_model(
             f"Epoch {epoch}/{epochs} - "
             f"train_loss={train_loss:.4f} train_acc={train_accuracy:.4f} "
             f"test_loss={test_metrics['loss']:.4f} test_acc={test_metrics['accuracy']:.4f}"
+        )
+
+    return history
+
+
+def gradient_ascent_unlearn(
+    model: nn.Module,
+    forget_loader: DataLoader,
+    test_loader: DataLoader,
+    optimizer: Optimizer,
+    criterion: nn.Module,
+    device: torch.device,
+    epochs: int,
+    target_class: int,
+) -> dict[str, list[dict[str, Any]]]:
+    history: dict[str, list[dict[str, Any]]] = {"epochs": []}
+
+    for epoch in range(1, epochs + 1):
+        forget_loss, forget_accuracy = gradient_ascent_epoch(
+            model, forget_loader, optimizer, criterion, device
+        )
+        test_metrics = evaluate(model, test_loader, criterion, device)
+
+        epoch_record = {
+            "epoch": epoch,
+            "forget_loss": forget_loss,
+            "forget_accuracy_before_update": forget_accuracy,
+            "test_loss": test_metrics["loss"],
+            "test_accuracy": test_metrics["accuracy"],
+            "target_class": target_class,
+            "target_class_accuracy": test_metrics["per_class_accuracy"][str(target_class)]["accuracy"],
+            "per_class_accuracy": test_metrics["per_class_accuracy"],
+            "confusion_matrix": test_metrics["confusion_matrix"],
+        }
+        history["epochs"].append(epoch_record)
+        print(
+            f"Ascent epoch {epoch}/{epochs} - "
+            f"forget_loss={forget_loss:.4f} "
+            f"forget_acc_before_update={forget_accuracy:.4f} "
+            f"test_acc={test_metrics['accuracy']:.4f} "
+            f"digit_{target_class}_acc={epoch_record['target_class_accuracy']:.4f}"
         )
 
     return history

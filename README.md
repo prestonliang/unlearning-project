@@ -7,6 +7,8 @@ A reproducible PyTorch foundation for MNIST classification and future machine-un
 
 No unlearning loss or gradient-ascent behavior is implemented in this project.
 
+This repository now includes a separate experimental pure gradient-ascent unlearning workflow. It does not implement certified forgetting or retained-data regularization.
+
 ## Model
 
 `SimpleCNN` has the following structure:
@@ -44,6 +46,29 @@ python main.py train --experiment exclude --target-class 3 --epochs 5 --batch-si
 ```
 
 The training subset excludes the selected class, but the test loader always includes classes 0–9. Both experiments instantiate the same 10-logit architecture.
+
+## Experimental gradient-ascent unlearning
+
+Starting from the fully trained 10-digit model, apply gradient ascent to the CrossEntropyLoss of digit-3 training samples:
+
+```bash
+python main.py unlearn \
+  --checkpoint checkpoints/mnist_full_seed_42.pt \
+  --target-class 3 \
+  --epochs 1 \
+  --batch-size 64 \
+  --learning-rate 1e-5 \
+  --seed 42
+```
+
+The forget loader contains only the target digit; the test loader remains complete and contains all 10 digits. The output keeps all 10 logits and is stored separately:
+
+- `checkpoints/mnist_full_gradient_ascent_forget_3_epochs_<N>_lr_<label>_seed_42.pt`
+- `results/mnist_full_gradient_ascent_forget_3_epochs_<N>_lr_<label>_seed_42.json`
+
+The JSON and checkpoint include before/after test metrics, target-class accuracy, retained-class accuracy, per-class accuracy, confusion matrix, source checkpoint path, and ascent configuration. Pure gradient ascent is sensitive to learning rate and epoch count and is not guaranteed to preserve other classes or achieve complete forgetting.
+
+See [GRADIENT_ASCENT_REPORT.md](GRADIENT_ASCENT_REPORT.md) for the epoch, learning-rate, collateral-forgetting, and retraining-baseline analysis.
 
 ## CLI options
 

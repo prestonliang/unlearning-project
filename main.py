@@ -6,10 +6,13 @@ import torch
 from torch import nn
 
 from config import ExperimentConfig
-from data.mnist import create_mnist_loaders
+from data.mnist import (
+    create_mnist_loaders,
+    create_unlearning_loaders,
+)
 from models.cnn import SimpleCNN
 from training.evaluator import evaluate
-from training.trainer import train_model
+from training.trainer import gradient_ascent_unlearn, train_model
 from utils.checkpoint import load_checkpoint, save_checkpoint
 from utils.reproducibility import get_device, set_seed
 
@@ -35,6 +38,17 @@ def build_parser() -> argparse.ArgumentParser:
     eval_parser.add_argument("--batch-size", type=int, default=64)
     eval_parser.add_argument("--num-workers", type=int, default=2)
     eval_parser.add_argument("--output", default=None)
+
+    unlearn_parser = subparsers.add_parser("unlearn", help="Unlearn a specific class from the model")
+    unlearn_parser.add_argument("--checkpoint", required=True, help="Path to the model checkpoint")
+    unlearn_parser.add_argument("--target-class", type=int, required=True, help="Class index to unlearn")
+    unlearn_parser.add_argument("--epochs", type=int, default=1, help="Number of epochs for unlearning")
+    unlearn_parser.add_argument("--batch-size", type=int, default=64, help="Batch size for unlearning")
+    unlearn_parser.add_argument("--learning-rate", type=float, default=1e-5, help="Learning rate for gradient ascent")
+    unlearn_parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    unlearn_parser.add_argument("--data-dir", default="./data", help="Data directory")
+    unlearn_parser.add_argument("--output-dir", default="./", help="Output directory")
+    unlearn_parser.add_argument("--num-workers", type=int, default=2, help="Number of workers for data loading")
     return parser
 
 
@@ -158,6 +172,120 @@ def evaluate_checkpoint(args: argparse.Namespace) -> None:
             json.dump(output, handle, indent=2)
 
 
+def unlearn_class(config: ExperimentConfig, source_checkpoint: dict, source_checkpoint_path: str) -> None:
+    if config.target_class is None:
+        raise ValueError("--target-class is required")
+    if config.target_class not in range(10):
+        raise ValueError("--target-class must be between 0 and 9")
+
+    set_seed(config.seed)
+    device = get_device()
+    print(f"Using device: {device}")
+
+    forget_dataset, test_dataset, forget_loader, test_loader = create_unlearning_loaders(
+        data_dir=config.data_dir,
+        target_class=config.target_class,
+        batch_size=config.batch_size,
+        num_workers=config.num_workers,
+    )
+
+    print(f"Digit-{config.target_class} forget samples: {len(forget_dataset)}")
+    print(f"Complete test samples: {len(test_dataset)}")
+
+    model_config = source_checkpoint.get("model_config", {})
+    num_classes = int(model_config.get("num_classes", 10))
+    model = SimpleCNN(num_classes=num_classes).to(device)
+    model.load_state_dict(source_checkpoint["model_state_dict"])
+
+    criterion = nn.CrossEntropyLoss()
+    before_evaluation = evaluate(model, test_loader, criterion, device)
+
+    optimizer = torch.optim.Adam(model.parameters(), lr=config.learning_rate)
+    history = gradient_ascent_unlearn(
+        model=model,
+        forget_loader=forget_loader,
+        test_loader=test_loader,
+        optimizer=optimizer,
+        criterion=criterion,
+        device=device,
+        epochs=config.epochs,
+        target_class=config.target_class,
+    )
+    final_evaluation = evaluate(model, test_loader, criterion, device)
+
+    retained_class_correct = sum(
+        final_evaluation["confusion_matrix"][digit][digit]
+        for digit in range(10)
+        if digit != config.target_class
+    )
+    retained_class_total = sum(
+        sum(final_evaluation["confusion_matrix"][digit])
+        for digit in range(10)
+        if digit != config.target_class
+    )
+
+    learning_rate_label = f"lr_{config.learning_rate:.0e}".replace("-", "m")
+    checkpoint_name = (
+        f"mnist_full_gradient_ascent_forget_{config.target_class}_"
+        f"epochs_{config.epochs}_{learning_rate_label}_seed_{config.seed}.pt"
+    )
+    result_name = checkpoint_name.replace(".pt", ".json")
+
+    output_root = Path(config.output_dir)
+    checkpoint_path = output_root / "checkpoints" / checkpoint_name
+    result_path = output_root / "results" / result_name
+
+    unlearn_checkpoint = {
+        "model_state_dict": model.state_dict(),
+        "optimizer_state_dict": optimizer.state_dict(),
+        "model_config": {"name": "SimpleCNN", "num_classes": num_classes},
+        "source_checkpoint": str(source_checkpoint_path),
+        "unlearning_method": "gradient_ascent_cross_entropy",
+        "unlearning_config": {
+            "target_class": config.target_class,
+            "epochs": config.epochs,
+            "batch_size": config.batch_size,
+            "learning_rate": config.learning_rate,
+            "seed": config.seed,
+            "data_dir": config.data_dir,
+            "num_workers": config.num_workers,
+        },
+        "training_config": config.to_dict(),
+        "random_seed": config.seed,
+        "training_history": history,
+        "excluded_class": None,
+        "target_class": config.target_class,
+        "before_evaluation": before_evaluation,
+        "final_evaluation": final_evaluation,
+        "retained_class_accuracy": (
+            retained_class_correct / retained_class_total
+            if retained_class_total else 0.0
+        ),
+    }
+    save_checkpoint(checkpoint_path, unlearn_checkpoint)
+
+    result_record = {
+        "source_checkpoint": str(source_checkpoint_path),
+        "unlearning_method": "gradient_ascent_cross_entropy",
+        "unlearning_config": unlearn_checkpoint["unlearning_config"],
+        "random_seed": config.seed,
+        "target_class": config.target_class,
+        "training_history": history,
+        "before_evaluation": before_evaluation,
+        "final_evaluation": final_evaluation,
+        "retained_class_accuracy": unlearn_checkpoint["retained_class_accuracy"],
+    }
+    result_path.parent.mkdir(parents=True, exist_ok=True)
+    with result_path.open("w", encoding="utf-8") as handle:
+        json.dump(result_record, handle, indent=2)
+
+    print(f"Saved unlearning checkpoint: {checkpoint_path}")
+    print(f"Saved unlearning results: {result_path}")
+    print(f"Digit-{config.target_class} accuracy before: {before_evaluation['per_class_accuracy'][str(config.target_class)]['accuracy']:.4f}")
+    print(f"Digit-{config.target_class} accuracy after: {final_evaluation['per_class_accuracy'][str(config.target_class)]['accuracy']:.4f}")
+    print(f"Retained-class accuracy after: {unlearn_checkpoint['retained_class_accuracy']:.4f}")
+
+
 def main() -> None:
     args = build_parser().parse_args()
     if args.command == "train":
@@ -173,8 +301,23 @@ def main() -> None:
             num_workers=args.num_workers,
         )
         train(config)
-    else:
+    elif args.command == "evaluate":
         evaluate_checkpoint(args)
+    elif args.command == "unlearn":
+        device = get_device()
+        checkpoint = load_checkpoint(args.checkpoint, map_location=device)
+        config = ExperimentConfig(
+            experiment="exclude",
+            target_class=args.target_class,
+            epochs=args.epochs,
+            batch_size=args.batch_size,
+            learning_rate=args.learning_rate,
+            seed=args.seed,
+            data_dir=args.data_dir,
+            output_dir=args.output_dir,
+            num_workers=args.num_workers,
+        )
+        unlearn_class(config, checkpoint, args.checkpoint)
 
 
 if __name__ == "__main__":
