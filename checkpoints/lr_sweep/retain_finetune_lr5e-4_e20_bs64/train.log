@@ -1,0 +1,31 @@
+/opt/anaconda3/lib/python3.12/site-packages/torch/utils/data/dataloader.py:1102: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+Using device: mps
+Retained samples: 53869
+Unlearning method: retain_finetune
+Complete test samples: 10000
+[retain_finetune] Epoch 1/20 - train_loss=0.0065 target_acc=0.9327 retained_acc=0.9913 test_acc=0.9854
+[retain_finetune] Epoch 2/20 - train_loss=0.0042 target_acc=0.8782 retained_acc=0.9903 test_acc=0.9790
+[retain_finetune] Epoch 3/20 - train_loss=0.0025 target_acc=0.8436 retained_acc=0.9912 test_acc=0.9763
+[retain_finetune] Epoch 4/20 - train_loss=0.0019 target_acc=0.8921 retained_acc=0.9920 test_acc=0.9819
+[retain_finetune] Epoch 5/20 - train_loss=0.0015 target_acc=0.8416 retained_acc=0.9929 test_acc=0.9776
+[retain_finetune] Epoch 6/20 - train_loss=0.0027 target_acc=0.8574 retained_acc=0.9925 test_acc=0.9789
+[retain_finetune] Epoch 7/20 - train_loss=0.0022 target_acc=0.6584 retained_acc=0.9911 test_acc=0.9575
+[retain_finetune] Epoch 8/20 - train_loss=0.0024 target_acc=0.6594 retained_acc=0.9928 test_acc=0.9591
+[retain_finetune] Epoch 9/20 - train_loss=0.0008 target_acc=0.6030 retained_acc=0.9928 test_acc=0.9534
+[retain_finetune] Epoch 10/20 - train_loss=0.0007 target_acc=0.5238 retained_acc=0.9918 test_acc=0.9445
+[retain_finetune] Epoch 11/20 - train_loss=0.0015 target_acc=0.5693 retained_acc=0.9920 test_acc=0.9493
+[retain_finetune] Epoch 12/20 - train_loss=0.0019 target_acc=0.5366 retained_acc=0.9928 test_acc=0.9467
+[retain_finetune] Epoch 13/20 - train_loss=0.0012 target_acc=0.2307 retained_acc=0.9931 test_acc=0.9161
+[retain_finetune] Epoch 14/20 - train_loss=0.0018 target_acc=0.1604 retained_acc=0.9907 test_acc=0.9068
+[retain_finetune] Epoch 15/20 - train_loss=0.0020 target_acc=0.2921 retained_acc=0.9929 test_acc=0.9221
+[retain_finetune] Epoch 16/20 - train_loss=0.0011 target_acc=0.1822 retained_acc=0.9929 test_acc=0.9110
+[retain_finetune] Epoch 17/20 - train_loss=0.0001 target_acc=0.1376 retained_acc=0.9937 test_acc=0.9072
+[retain_finetune] Epoch 18/20 - train_loss=0.0000 target_acc=0.1545 retained_acc=0.9933 test_acc=0.9086
+[retain_finetune] Epoch 19/20 - train_loss=0.0000 target_acc=0.1535 retained_acc=0.9933 test_acc=0.9085
+[retain_finetune] Epoch 20/20 - train_loss=0.0000 target_acc=0.1495 retained_acc=0.9935 test_acc=0.9083
+Saved unlearning checkpoint: shared_checkpoint_experiments/lr_sweep/retain_finetune_lr5e-4_e20_bs64/checkpoints/mnist_full_seed_42_retain_finetune_forget_3_epochs_20_bs_64_lr_0.0005_seed_42.pt
+Saved unlearning results: shared_checkpoint_experiments/lr_sweep/retain_finetune_lr5e-4_e20_bs64/results/mnist_full_seed_42_retain_finetune_forget_3_epochs_20_bs_64_lr_0.0005_seed_42.json
+Digit-3 accuracy before: 0.9941
+Digit-3 accuracy after: 0.1495
+Retained-class accuracy after: 0.9935

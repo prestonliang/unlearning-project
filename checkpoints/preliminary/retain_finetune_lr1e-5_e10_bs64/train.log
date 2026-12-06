@@ -1,0 +1,21 @@
+/opt/anaconda3/lib/python3.12/site-packages/torch/utils/data/dataloader.py:1102: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+Using device: mps
+Retained samples: 53869
+Unlearning method: retain_finetune
+Complete test samples: 10000
+[retain_finetune] Epoch 1/10 - train_loss=0.0057 target_acc=0.9931 retained_acc=0.9910 test_acc=0.9912
+[retain_finetune] Epoch 2/10 - train_loss=0.0040 target_acc=0.9911 retained_acc=0.9915 test_acc=0.9915
+[retain_finetune] Epoch 3/10 - train_loss=0.0033 target_acc=0.9911 retained_acc=0.9919 test_acc=0.9918
+[retain_finetune] Epoch 4/10 - train_loss=0.0028 target_acc=0.9881 retained_acc=0.9921 test_acc=0.9917
+[retain_finetune] Epoch 5/10 - train_loss=0.0025 target_acc=0.9861 retained_acc=0.9925 test_acc=0.9919
+[retain_finetune] Epoch 6/10 - train_loss=0.0022 target_acc=0.9851 retained_acc=0.9924 test_acc=0.9917
+[retain_finetune] Epoch 7/10 - train_loss=0.0020 target_acc=0.9851 retained_acc=0.9925 test_acc=0.9918
+[retain_finetune] Epoch 8/10 - train_loss=0.0018 target_acc=0.9812 retained_acc=0.9925 test_acc=0.9914
+[retain_finetune] Epoch 9/10 - train_loss=0.0017 target_acc=0.9782 retained_acc=0.9925 test_acc=0.9911
+[retain_finetune] Epoch 10/10 - train_loss=0.0016 target_acc=0.9782 retained_acc=0.9927 test_acc=0.9912
+Saved unlearning checkpoint: shared_checkpoint_experiments/preliminary/retain_finetune_lr1e-5_e10_bs64/checkpoints/mnist_full_seed_42_retain_finetune_forget_3_epochs_10_bs_64_lr_1e-05_seed_42.pt
+Saved unlearning results: shared_checkpoint_experiments/preliminary/retain_finetune_lr1e-5_e10_bs64/results/mnist_full_seed_42_retain_finetune_forget_3_epochs_10_bs_64_lr_1e-05_seed_42.json
+Digit-3 accuracy before: 0.9941
+Digit-3 accuracy after: 0.9782
+Retained-class accuracy after: 0.9927

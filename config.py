@@ -13,5 +13,8 @@ class ExperimentConfig:
     output_dir: str = "./"
     num_workers: int = 2
 
+    # Unlearning-specific parameters
+    method: str = "gradient_ascent"
+
     def to_dict(self) -> dict:
         return asdict(self)
