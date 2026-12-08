@@ -1,0 +1,21 @@
+/opt/anaconda3/lib/python3.12/site-packages/torch/utils/data/dataloader.py:1102: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+Using device: mps
+Forget samples: 6131
+Unlearning method: gradient_ascent
+Complete test samples: 10000
+[gradient_ascent] Epoch 1/10 - train_loss=0.0343 target_acc=0.9713 retained_acc=0.9895 test_acc=0.9877
+[gradient_ascent] Epoch 2/10 - train_loss=0.4843 target_acc=0.6267 retained_acc=0.9857 test_acc=0.9494
+[gradient_ascent] Epoch 3/10 - train_loss=9.9334 target_acc=0.0000 retained_acc=0.9565 test_acc=0.8599
+[gradient_ascent] Epoch 4/10 - train_loss=39.4728 target_acc=0.0000 retained_acc=0.8116 test_acc=0.7296
+[gradient_ascent] Epoch 5/10 - train_loss=100.7486 target_acc=0.0000 retained_acc=0.4155 test_acc=0.3735
+[gradient_ascent] Epoch 6/10 - train_loss=224.6312 target_acc=0.0000 retained_acc=0.1145 test_acc=0.1029
+[gradient_ascent] Epoch 7/10 - train_loss=434.3975 target_acc=0.0000 retained_acc=0.1143 test_acc=0.1028
+[gradient_ascent] Epoch 8/10 - train_loss=758.3802 target_acc=0.0000 retained_acc=0.1143 test_acc=0.1028
+[gradient_ascent] Epoch 9/10 - train_loss=1225.4439 target_acc=0.0000 retained_acc=0.1143 test_acc=0.1028
+[gradient_ascent] Epoch 10/10 - train_loss=1862.7571 target_acc=0.0000 retained_acc=0.1143 test_acc=0.1028
+Saved unlearning checkpoint: shared_checkpoint_experiments/lr_sweep/gradient_ascent_lr2e-5_e10_bs64/checkpoints/mnist_full_seed_42_gradient_ascent_forget_3_epochs_10_bs_64_lr_2e-05_seed_42.pt
+Saved unlearning results: shared_checkpoint_experiments/lr_sweep/gradient_ascent_lr2e-5_e10_bs64/results/mnist_full_seed_42_gradient_ascent_forget_3_epochs_10_bs_64_lr_2e-05_seed_42.json
+Digit-3 accuracy before: 0.9941
+Digit-3 accuracy after: 0.0000
+Retained-class accuracy after: 0.1143

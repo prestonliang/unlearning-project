@@ -1,0 +1,21 @@
+/opt/anaconda3/lib/python3.12/site-packages/torch/utils/data/dataloader.py:1102: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.
+  super().__init__(loader)
+Using device: mps
+Forget samples: 6131
+Unlearning method: random_relabel
+Complete test samples: 10000
+[random_relabel] Epoch 1/10 - train_loss=15.1143 target_acc=0.7564 retained_acc=0.9843 test_acc=0.9613
+[random_relabel] Epoch 2/10 - train_loss=5.9899 target_acc=0.0851 retained_acc=0.9564 test_acc=0.8684
+[random_relabel] Epoch 3/10 - train_loss=3.7429 target_acc=0.0149 retained_acc=0.9375 test_acc=0.8443
+[random_relabel] Epoch 4/10 - train_loss=2.9312 target_acc=0.0040 retained_acc=0.9358 test_acc=0.8417
+[random_relabel] Epoch 5/10 - train_loss=2.5805 target_acc=0.0000 retained_acc=0.9377 test_acc=0.8430
+[random_relabel] Epoch 6/10 - train_loss=2.4216 target_acc=0.0000 retained_acc=0.9344 test_acc=0.8400
+[random_relabel] Epoch 7/10 - train_loss=2.3515 target_acc=0.0000 retained_acc=0.9310 test_acc=0.8370
+[random_relabel] Epoch 8/10 - train_loss=2.3045 target_acc=0.0000 retained_acc=0.9256 test_acc=0.8321
+[random_relabel] Epoch 9/10 - train_loss=2.2782 target_acc=0.0000 retained_acc=0.9167 test_acc=0.8241
+[random_relabel] Epoch 10/10 - train_loss=2.2623 target_acc=0.0000 retained_acc=0.9099 test_acc=0.8180
+Saved unlearning checkpoint: shared_checkpoint_experiments/lr_sweep/random_relabel_lr5e-5_e10_bs64/checkpoints/mnist_full_seed_42_random_relabel_forget_3_epochs_10_bs_64_lr_5e-05_seed_42.pt
+Saved unlearning results: shared_checkpoint_experiments/lr_sweep/random_relabel_lr5e-5_e10_bs64/results/mnist_full_seed_42_random_relabel_forget_3_epochs_10_bs_64_lr_5e-05_seed_42.json
+Digit-3 accuracy before: 0.9941
+Digit-3 accuracy after: 0.0000
+Retained-class accuracy after: 0.9099

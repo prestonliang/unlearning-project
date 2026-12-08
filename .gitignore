@@ -1,6 +1,18 @@
+# Downloaded MNIST dataset
+/data/MNIST/
+
+# Python cache
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Virtual environment
 .venv/
+
+# macOS metadata
+.DS_Store
+
+# Jupyter notebook autosaves
+.ipynb_checkpoints/
 data/MNIST/
 results/*.json

@@ -6,14 +6,14 @@ This report compares pure gradient-ascent unlearning against the original 10-dig
 
 For each unlearning run:
 
-- The source was `checkpoints/mnist_full_seed_42.pt`.
+- The source was `checkpoints/baselines/mnist_full_seed_42.pt`.
 - Forget samples were MNIST training images labeled digit 3; there were 6,131 such samples.
 - The test set remained the complete 10,000-sample MNIST test set.
 - Adam used the experiment learning rate and the model was updated to maximize CrossEntropyLoss on digit-3 samples.
 - Every run used seed 42 and a 10-logit `SimpleCNN` architecture.
 - All non-digit-3 test accuracy is computed across the 8,990 MNIST test samples labeled 0–2 or 4–9.
 
-The retraining-from-scratch digit-3-excluded baseline remains available at `checkpoints/mnist_exclude_class_3_seed_42.pt`. Its overall test accuracy was 88.95%, digit-3 accuracy was 0.00%, and non-digit-3 accuracy was 98.94%.
+The retraining-from-scratch digit-3-excluded baseline remains available at `checkpoints/baselines/mnist_exclude_class_3_seed_42.pt`. Its overall test accuracy was 88.95%, digit-3 accuracy was 0.00%, and non-digit-3 accuracy was 98.94%.
 
 ## Epoch sweep
 
