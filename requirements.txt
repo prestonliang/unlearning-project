@@ -1,10 +1,10 @@
-# Verified checkpoint/runtime environment:
-# Python 3.12.1
+# Verified local environment:
+# Python 3.10.1
 # macOS 14.2.1 (build 23C71), x86_64, Intel Core i7-9750H
-# PyTorch 2.2.2 was run with CUDA unavailable (CPU/MPS-capable build)
+# PyTorch 2.2.2 was run with CUDA unavailable and MPS available
 
 torch==2.2.2
 torchvision==0.17.2
-numpy==1.26.3
-pillow==10.2.0
-pytest==8.3.3
+numpy==1.26.4
+pillow==12.1.1
+pytest==9.0.2
